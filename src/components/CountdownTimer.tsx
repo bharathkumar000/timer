@@ -71,7 +71,7 @@ const DigitCard: React.FC<{
   const [d1, d2] = value.split('');
 
   return (
-    <div className="relative flex-1 min-w-0 voxel-parchment px-3 py-3 sm:py-5 lg:py-6 xl:py-7 flex flex-col items-center justify-center">
+    <div className="relative flex-1 min-w-0 voxel-parchment px-2.5 py-2.5 sm:py-3.5 lg:py-4 xl:py-5 flex flex-col items-center justify-center">
       {/* Subtle Golden Corner Rivets */}
       <span
         className="absolute top-1.5 left-1.5 w-2 h-2 rounded-xs border border-[#3a2312]"
@@ -94,8 +94,8 @@ const DigitCard: React.FC<{
       <div
         className={`font-display font-extrabold flex items-center justify-center text-[#19120c] leading-none tabular-nums select-none transition-transform duration-200 ${
           enlarged
-            ? 'text-[clamp(3.6rem,6.8vw,7.5rem)] scale-105'
-            : 'text-[clamp(3.2rem,5.9vw,6.6rem)]'
+            ? 'text-[clamp(3rem,5.3vw,5.8rem)] scale-105'
+            : 'text-[clamp(2.6rem,4.7vw,5.2rem)]'
         }`}
         style={{
           textShadow: '0 3px 0 rgba(120, 82, 42, 0.22)',
@@ -153,7 +153,7 @@ export const CountdownTimer: React.FC<CountdownTimerProps> = ({
 
   return (
     <section
-      className={`relative w-full max-w-[960px] mx-auto voxel-wood-frame p-3 sm:p-4 lg:p-5 ${accent.borderGlow}`}
+      className={`relative w-full max-w-[780px] mx-auto voxel-wood-frame p-2.5 sm:p-3 lg:p-3.5 ${accent.borderGlow}`}
       aria-label="Hackathon Countdown Timer"
     >
       {/* Top Heading Banner with Pixel Pickaxes */}

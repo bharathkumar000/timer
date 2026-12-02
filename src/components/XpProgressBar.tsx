@@ -23,10 +23,10 @@ export const XpProgressBar: React.FC<XpProgressBarProps> = ({
 
   return (
     <section
-      className="w-full max-w-[960px] mx-auto"
+      className="w-full max-w-[780px] mx-auto"
       aria-label="Hackathon Progress"
     >
-      <div className="voxel-stone-panel px-4 py-2.5">
+      <div className="voxel-stone-panel px-3.5 py-2">
         {/* Top Metadata Row */}
         <div className="flex flex-wrap items-center justify-between gap-2 mb-2 text-xs sm:text-sm font-medium text-slate-200">
           <span className="font-heading font-bold text-[#84f538] tracking-wide">

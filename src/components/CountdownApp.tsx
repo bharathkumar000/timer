@@ -593,8 +593,8 @@ export function CountdownApp() {
                 />
               </div>
 
-              <footer className="w-full max-w-[960px] mx-auto">
-                <div className="voxel-stone-panel px-4 py-2.5 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs sm:text-sm font-medium text-amber-50">
+              <footer className="w-full max-w-[780px] mx-auto">
+                <div className="voxel-stone-panel px-3.5 py-2 flex flex-wrap items-center justify-center gap-x-5 gap-y-1.5 text-xs sm:text-sm font-medium text-amber-50">
                   <div className="inline-flex items-center gap-2">
                     <PixelCalendar className="w-4 h-4 shrink-0" />
                     <span>{HACKATHON_CONFIG.event.dates}</span>
