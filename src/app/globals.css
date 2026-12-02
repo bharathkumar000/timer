@@ -1,0 +1,270 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-sans: var(--font-lexend), ui-sans-serif, system-ui, sans-serif;
+    --font-heading: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
+    --font-display: var(--font-oxanium), ui-sans-serif, system-ui, sans-serif;
+    --font-poster: var(--font-russo), var(--font-oxanium), ui-sans-serif, sans-serif;
+  }
+
+  html,
+  body,
+  #root {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    font-family: var(--font-sans);
+    overflow-x: hidden;
+    user-select: none;
+    background-color: #0b1610;
+  }
+}
+
+.font-heading {
+  font-family: var(--font-heading);
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-body {
+  font-family: var(--font-sans);
+}
+
+/* 3D Minecraft-Poster Inspired Event Logo Typography (matching SUSTAIN-IQ logo) */
+.poster-title-sustain {
+  font-family: var(--font-poster);
+  font-weight: 400;
+  font-style: italic;
+  letter-spacing: 0.04em;
+  color: #84f538;
+  -webkit-text-stroke: 4px #0e2606;
+  paint-order: stroke fill;
+  text-shadow:
+    0 2px 0 #52bd1c,
+    0 4px 0 #35850e,
+    0 6px 0 #215706,
+    0 8px 0 #102e02,
+    0 11px 0 #071701,
+    0 16px 26px rgba(0, 0, 0, 0.72);
+  filter: drop-shadow(0 0 18px rgba(132, 245, 56, 0.28));
+}
+
+.poster-title-year {
+  font-family: var(--font-poster);
+  font-weight: 400;
+  font-style: italic;
+  letter-spacing: 0.04em;
+  color: #ffd83d;
+  -webkit-text-stroke: 4px #2e1a00;
+  paint-order: stroke fill;
+  text-shadow:
+    0 2px 0 #e6aa00,
+    0 4px 0 #b87e00,
+    0 6px 0 #7d5000,
+    0 8px 0 #422800,
+    0 11px 0 #1f1100,
+    0 16px 26px rgba(0, 0, 0, 0.72);
+}
+
+.text-shadow-poster {
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.75), 0 1px 2px rgba(0, 0, 0, 0.9);
+}
+
+/* Refined Wooden & Parchment Frames (no excessive checkerboard) */
+.voxel-wood-frame {
+  background: linear-gradient(180deg, #7c4d2b 0%, #5c361b 55%, #462813 100%);
+  border: 3px solid #231308;
+  border-radius: 10px;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 214, 165, 0.28),
+    inset 0 -3px 0 rgba(20, 10, 4, 0.55),
+    0 10px 24px rgba(0, 0, 0, 0.45),
+    0 4px 0 #1c0f06;
+}
+
+.voxel-grass-cap {
+  position: relative;
+}
+
+.voxel-grass-cap::before {
+  content: "";
+  position: absolute;
+  top: -6px;
+  left: 8px;
+  right: 8px;
+  height: 9px;
+  border-radius: 6px 6px 2px 2px;
+  background: linear-gradient(180deg, #6be34b 0%, #44a82a 70%, #2d7a1a 100%);
+  border: 2px solid #183d0e;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+}
+
+.voxel-parchment {
+  background: linear-gradient(180deg, #fbf4e3 0%, #f3e6c8 100%);
+  border: 2px solid #4a2e16;
+  border-radius: 8px;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.85),
+    inset 0 -3px 0 rgba(168, 138, 88, 0.35),
+    0 4px 10px rgba(0, 0, 0, 0.22);
+}
+
+.voxel-stone-panel {
+  background: linear-gradient(180deg, rgba(24, 32, 28, 0.88) 0%, rgba(15, 21, 18, 0.92) 100%);
+  border: 2px solid rgba(255, 255, 255, 0.14);
+  border-radius: 8px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 6px 16px rgba(0, 0, 0, 0.4);
+}
+
+/* Smooth Animations */
+@keyframes digit-fade-up {
+  0% {
+    opacity: 0.72;
+    transform: translateY(-3px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes critical-pulse {
+  0%,
+  100% {
+    box-shadow:
+      inset 0 2px 0 rgba(255, 214, 165, 0.28),
+      0 10px 24px rgba(0, 0, 0, 0.45),
+      0 0 0 3px rgba(239, 68, 68, 0.45);
+  }
+  50% {
+    box-shadow:
+      inset 0 2px 0 rgba(255, 214, 165, 0.28),
+      0 10px 24px rgba(0, 0, 0, 0.45),
+      0 0 0 7px rgba(239, 68, 68, 0.95);
+  }
+}
+
+@keyframes live-dot-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.82);
+  }
+}
+
+@keyframes confetti-fall {
+  0% {
+    transform: translate3d(0, -10vh, 0) rotate(0deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(var(--drift, 40px), 108vh, 0) rotate(360deg);
+    opacity: 0.9;
+  }
+}
+
+.animate-digit-pop {
+  animation: digit-fade-up 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.animate-critical-border {
+  animation: critical-pulse 1.5s ease-in-out infinite;
+}
+
+.animate-live-dot {
+  animation: live-dot-pulse 1.4s ease-in-out infinite;
+}
+
+.animate-confetti {
+  animation: confetti-fall var(--duration, 4.5s) linear infinite;
+}
+
+@keyframes ceremony-number-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.55);
+  }
+  25% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes ceremony-line-reveal {
+  0% {
+    opacity: 0;
+    transform: translateY(18px) scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes spark-float {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(0.7);
+  }
+  30% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--spark-x, 12px), -70px, 0) scale(1.1);
+  }
+}
+
+.animate-ceremony-number {
+  animation: ceremony-number-pop 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-ceremony-line {
+  animation: ceremony-line-reveal 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-spark {
+  animation: spark-float 3.2s ease-out infinite;
+}
+
+.lets-mine-btn {
+  background: linear-gradient(180deg, #6cf043 0%, #3fb822 55%, #278012 100%);
+  border: 4px solid #0d2607;
+  box-shadow:
+    inset 0 3px 0 rgba(255, 255, 255, 0.45),
+    inset 0 -4px 0 rgba(12, 46, 5, 0.55),
+    0 8px 0 #144209,
+    0 14px 32px rgba(94, 230, 77, 0.45);
+}
+
+.lets-mine-btn:hover {
+  filter: brightness(1.07);
+  box-shadow:
+    inset 0 3px 0 rgba(255, 255, 255, 0.55),
+    inset 0 -4px 0 rgba(12, 46, 5, 0.55),
+    0 8px 0 #144209,
+    0 18px 42px rgba(108, 240, 67, 0.65);
+}
+
+.lets-mine-btn:active {
+  transform: translateY(5px);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.35),
+    0 3px 0 #144209,
+    0 6px 18px rgba(94, 230, 77, 0.4);
+}
