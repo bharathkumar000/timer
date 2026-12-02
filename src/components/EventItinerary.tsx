@@ -136,10 +136,10 @@ export const EventItinerary: React.FC<EventItineraryProps> = ({ nowMs }) => {
                   key={item.id}
                   className={`relative flex items-start gap-3 p-3 rounded-lg border-2 transition-colors ${
                     isActive
-                      ? 'bg-[#7ee848] border-[#266917] shadow-sm'
+                      ? 'bg-[#7ee848]/90 border-[#266917] shadow-sm'
                       : isCompleted
-                        ? 'bg-[#e6d7b8]/70 border-[#b89b6a]/60 opacity-80'
-                        : 'bg-[#fdf8eb] border-[#c9b389]'
+                        ? 'bg-[#e6d7b8]/55 border-[#b89b6a]/60 opacity-80'
+                        : 'bg-[#fdf8eb]/70 border-[#c9b389]/80'
                   }`}
                 >
                   {/* Icon + Timeline node */}

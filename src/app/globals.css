@@ -74,16 +74,23 @@
   text-shadow: 0 2px 6px rgba(0, 0, 0, 0.75), 0 1px 2px rgba(0, 0, 0, 0.9);
 }
 
-/* Refined Wooden & Parchment Frames (no excessive checkerboard) */
+/* Translucent Wooden & Parchment Frames so background artwork shows through */
 .voxel-wood-frame {
-  background: linear-gradient(180deg, #7c4d2b 0%, #5c361b 55%, #462813 100%);
-  border: 3px solid #231308;
+  background: linear-gradient(
+    180deg,
+    rgba(116, 70, 38, 0.58) 0%,
+    rgba(82, 48, 24, 0.64) 55%,
+    rgba(58, 33, 15, 0.7) 100%
+  );
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 3px solid rgba(35, 19, 8, 0.85);
   border-radius: 10px;
   box-shadow:
-    inset 0 2px 0 rgba(255, 214, 165, 0.28),
-    inset 0 -3px 0 rgba(20, 10, 4, 0.55),
-    0 10px 24px rgba(0, 0, 0, 0.45),
-    0 4px 0 #1c0f06;
+    inset 0 2px 0 rgba(255, 214, 165, 0.25),
+    inset 0 -3px 0 rgba(20, 10, 4, 0.45),
+    0 10px 24px rgba(0, 0, 0, 0.35),
+    0 4px 0 rgba(28, 15, 6, 0.65);
 }
 
 .voxel-grass-cap {
@@ -105,22 +112,34 @@
 }
 
 .voxel-parchment {
-  background: linear-gradient(180deg, #fbf4e3 0%, #f3e6c8 100%);
-  border: 2px solid #4a2e16;
+  background: linear-gradient(
+    180deg,
+    rgba(251, 244, 227, 0.74) 0%,
+    rgba(243, 230, 200, 0.78) 100%
+  );
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border: 2px solid rgba(74, 46, 22, 0.75);
   border-radius: 8px;
   box-shadow:
-    inset 0 2px 0 rgba(255, 255, 255, 0.85),
-    inset 0 -3px 0 rgba(168, 138, 88, 0.35),
-    0 4px 10px rgba(0, 0, 0, 0.22);
+    inset 0 2px 0 rgba(255, 255, 255, 0.65),
+    inset 0 -3px 0 rgba(168, 138, 88, 0.28),
+    0 4px 10px rgba(0, 0, 0, 0.18);
 }
 
 .voxel-stone-panel {
-  background: linear-gradient(180deg, rgba(24, 32, 28, 0.88) 0%, rgba(15, 21, 18, 0.92) 100%);
-  border: 2px solid rgba(255, 255, 255, 0.14);
+  background: linear-gradient(
+    180deg,
+    rgba(20, 28, 24, 0.58) 0%,
+    rgba(12, 18, 15, 0.68) 100%
+  );
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 2px solid rgba(255, 255, 255, 0.16);
   border-radius: 8px;
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.12),
-    0 6px 16px rgba(0, 0, 0, 0.4);
+    0 6px 16px rgba(0, 0, 0, 0.32);
 }
 
 /* Smooth Animations */
