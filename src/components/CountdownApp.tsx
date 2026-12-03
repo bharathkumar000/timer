@@ -91,8 +91,18 @@ export function CountdownApp() {
     }
   }, [adminState.selectedBackground]);
 
-  // Restore persisted ceremony state from localStorage on mount
+  // Restore persisted ceremony & admin settings from localStorage on mount
   useEffect(() => {
+    try {
+      const rawAdmin = window.localStorage.getItem(ADMIN_LOCAL_STORAGE_KEY);
+      if (rawAdmin) {
+        const parsed = JSON.parse(rawAdmin) as Partial<AdminSettings>;
+        setAdminState((prev) => ({ ...prev, ...parsed }));
+      }
+    } catch {
+      // Ignore storage errors
+    }
+
     const local = readLocalCeremony();
     if (local) {
       if (
@@ -143,8 +153,16 @@ export function CountdownApp() {
 
   // Sync with backend /api/admin & cross-tab BroadcastChannel
   useEffect(() => {
-    const applyServerState = (data: AdminStatePayload) => {
-      setAdminState(data);
+    const applyServerState = (data: AdminStatePayload, fromBroadcast = false) => {
+      setAdminState((prev) => ({
+        ...prev,
+        ...data,
+        // Keep locally persisted background if server returned default on cold start
+        selectedBackground:
+          fromBroadcast || data.selectedBackground !== DEFAULT_ADMIN_SETTINGS.selectedBackground
+            ? data.selectedBackground
+            : prev.selectedBackground,
+      }));
       if (data.ceremonyStage === 'RUNNING' && data.customStartISO && data.customEndISO) {
         const startAt = Date.parse(data.customStartISO);
         const endAt = Date.parse(data.customEndISO);
@@ -169,7 +187,7 @@ export function CountdownApp() {
         };
         writeLocalCeremony(synced);
         setCeremony(synced);
-      } else if (data.ceremonyStage === 'READY') {
+      } else if (fromBroadcast && data.ceremonyStage === 'READY') {
         const reset: LocalCeremonyState = {
           stage: 'READY',
           launchClickedAtMs: null,
@@ -181,20 +199,20 @@ export function CountdownApp() {
       }
     };
 
-    const fetchAdmin = async () => {
+    const fetchAdmin = async (fromBroadcast = false) => {
       try {
         const res = await fetch('/api/admin', { cache: 'no-store' });
         if (!res.ok) return;
         const data = (await res.json()) as AdminStatePayload;
-        applyServerState(data);
+        applyServerState(data, fromBroadcast);
       } catch {
         // Offline fallback: rely on localStorage
       }
     };
 
-    void fetchAdmin();
+    void fetchAdmin(false);
     const pollId = window.setInterval(() => {
-      void fetchAdmin();
+      void fetchAdmin(false);
     }, 5000);
 
     let channel: BroadcastChannel | null = null;
@@ -202,7 +220,31 @@ export function CountdownApp() {
       channel = new BroadcastChannel(ADMIN_BROADCAST_CHANNEL);
       channel.onmessage = (event: MessageEvent<AdminSettings>) => {
         setAdminState((prev) => ({ ...prev, ...event.data }));
-        void fetchAdmin();
+        if (event.data.ceremonyStage === 'READY') {
+          const reset: LocalCeremonyState = {
+            stage: 'READY',
+            launchClickedAtMs: null,
+            startTimestampMs: null,
+            endTimestampMs: null,
+          };
+          writeLocalCeremony(reset);
+          setCeremony(reset);
+        } else if (
+          event.data.ceremonyStage === 'RUNNING' &&
+          event.data.customStartISO &&
+          event.data.customEndISO
+        ) {
+          const startAt = Date.parse(event.data.customStartISO);
+          const endAt = Date.parse(event.data.customEndISO);
+          const synced: LocalCeremonyState = {
+            stage: Date.now() >= endAt ? 'COMPLETED' : 'RUNNING',
+            launchClickedAtMs: event.data.launchClickedAtMs ?? startAt - 7500,
+            startTimestampMs: startAt,
+            endTimestampMs: endAt,
+          };
+          writeLocalCeremony(synced);
+          setCeremony(synced);
+        }
       };
     } catch {
       // BroadcastChannel unsupported

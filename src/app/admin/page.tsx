@@ -5,6 +5,8 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { PixelPickaxe } from '@/components/PixelIcons';
 import { HACKATHON_CONFIG } from '@/config/hackathon.config';
 import {
+  ADMIN_LOCAL_STORAGE_KEY,
+  type AdminSettings,
   type AdminStatePayload,
   broadcastAdminUpdate,
   CEREMONY_LOCAL_STORAGE_KEY,
@@ -36,9 +38,32 @@ export default function AdminPage() {
   const fetchAdminState = useCallback(async () => {
     try {
       const res = await fetch('/api/admin', { cache: 'no-store' });
-      if (!res.ok) return;
-      const data = (await res.json()) as AdminStatePayload;
-      setState(data);
+      let nextState: AdminStatePayload = {
+        ...DEFAULT_ADMIN_SETTINGS,
+        uploadedImages: [],
+      };
+      if (res.ok) {
+        nextState = (await res.json()) as AdminStatePayload;
+      }
+      // Merge persisted localStorage settings so serverless cold starts don't lose changes
+      try {
+        const raw = window.localStorage.getItem(ADMIN_LOCAL_STORAGE_KEY);
+        if (raw) {
+          const local = JSON.parse(raw) as Partial<AdminSettings>;
+          nextState = {
+            ...nextState,
+            ...local,
+            uploadedImages:
+              local.selectedBackground &&
+              !nextState.uploadedImages.includes(local.selectedBackground)
+                ? [local.selectedBackground, ...nextState.uploadedImages]
+                : nextState.uploadedImages,
+          };
+        }
+      } catch {
+        // Ignore storage errors
+      }
+      setState(nextState);
     } finally {
       setLoading(false);
     }
@@ -58,24 +83,71 @@ export default function AdminPage() {
   };
 
   const updateAdmin = async (payload: Record<string, unknown>, toast: string) => {
-    const res = await fetch('/api/admin', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
+    // Apply optimistically to localStorage + BroadcastChannel so it always works on serverless
+    const action = payload.action as string | undefined;
+    let optimistic: AdminStatePayload = { ...state };
+
+    if (action === 'start_now') {
+      const now = Date.now();
+      optimistic = {
+        ...state,
+        ceremonyStage: 'RUNNING',
+        launchClickedAtMs: now - 7500,
+        customStartISO: new Date(now).toISOString(),
+        customEndISO: new Date(now + HACKATHON_CONFIG.schedule.totalDurationMs).toISOString(),
+      };
+    } else if (action === 'ceremony_reset' || action === 'reset_schedule') {
+      optimistic = {
+        ...state,
+        ceremonyStage: 'READY',
+        launchClickedAtMs: null,
+        customStartISO: null,
+        customEndISO: null,
+      };
+    } else {
+      optimistic = {
+        ...state,
+        ...(payload.selectedBackground !== undefined && {
+          selectedBackground: payload.selectedBackground as string | null,
+        }),
+        ...(payload.autoRotate !== undefined && {
+          autoRotate: Boolean(payload.autoRotate),
+        }),
+        ...(payload.rotateIntervalSec !== undefined && {
+          rotateIntervalSec: Number(payload.rotateIntervalSec) || 30,
+        }),
+      };
+    }
+
+    setState(optimistic);
+    broadcastAdminUpdate({
+      selectedBackground: optimistic.selectedBackground,
+      autoRotate: optimistic.autoRotate,
+      rotateIntervalSec: optimistic.rotateIntervalSec,
+      customStartISO: optimistic.customStartISO,
+      customEndISO: optimistic.customEndISO,
+      ceremonyStage: optimistic.ceremonyStage,
+      launchClickedAtMs: optimistic.launchClickedAtMs,
     });
-    if (res.ok) {
-      const data = (await res.json()) as AdminStatePayload;
-      setState(data);
-      broadcastAdminUpdate({
-        selectedBackground: data.selectedBackground,
-        autoRotate: data.autoRotate,
-        rotateIntervalSec: data.rotateIntervalSec,
-        customStartISO: data.customStartISO,
-        customEndISO: data.customEndISO,
-        ceremonyStage: data.ceremonyStage,
-        launchClickedAtMs: data.launchClickedAtMs,
+    showToast(toast);
+
+    try {
+      const res = await fetch('/api/admin', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
       });
-      showToast(toast);
+      if (res.ok) {
+        const data = (await res.json()) as AdminStatePayload;
+        setState((prev) => ({
+          ...data,
+          uploadedImages: Array.from(
+            new Set([...prev.uploadedImages, ...data.uploadedImages])
+          ),
+        }));
+      }
+    } catch {
+      // Optimistic localStorage state already applied
     }
   };
 

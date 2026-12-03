@@ -5,40 +5,51 @@ import {
   DEFAULT_ADMIN_SETTINGS,
 } from '@/utils/adminState';
 
-const DATA_DIR = path.join(process.cwd(), 'public', 'uploads', 'backgrounds');
-const SETTINGS_FILE = path.join(DATA_DIR, '_settings.json');
+const PUBLIC_BG_DIR = path.join(process.cwd(), 'public', 'uploads', 'backgrounds');
+const TMP_DATA_DIR = '/tmp/sustainiq-admin';
+const PUBLIC_SETTINGS_FILE = path.join(PUBLIC_BG_DIR, '_settings.json');
+const TMP_SETTINGS_FILE = path.join(TMP_DATA_DIR, '_settings.json');
 const ALLOWED_EXTS = new Set(['.png', '.jpg', '.jpeg', '.webp', '.gif']);
 
-export async function ensureUploadDir(): Promise<void> {
-  await fs.mkdir(DATA_DIR, { recursive: true });
-}
+const globalStore = globalThis as unknown as {
+  __sustainiqSettings?: AdminSettings;
+};
 
 export async function listUploadedImages(): Promise<string[]> {
-  await ensureUploadDir();
-  const entries = await fs.readdir(DATA_DIR, { withFileTypes: true });
-  return entries
-    .filter((entry) => {
-      if (!entry.isFile()) return false;
-      const ext = path.extname(entry.name).toLowerCase();
-      return ALLOWED_EXTS.has(ext);
-    })
-    .map((entry) => `/uploads/backgrounds/${entry.name}`)
-    .sort()
-    .reverse();
+  try {
+    const entries = await fs.readdir(PUBLIC_BG_DIR, { withFileTypes: true });
+    return entries
+      .filter((entry) => {
+        if (!entry.isFile()) return false;
+        const ext = path.extname(entry.name).toLowerCase();
+        return ALLOWED_EXTS.has(ext);
+      })
+      .map((entry) => `/uploads/backgrounds/${entry.name}`)
+      .sort()
+      .reverse();
+  } catch {
+    return [];
+  }
 }
 
 export async function readAdminSettings(): Promise<AdminSettings> {
-  await ensureUploadDir();
-  try {
-    const raw = await fs.readFile(SETTINGS_FILE, 'utf8');
-    const parsed = JSON.parse(raw) as Partial<AdminSettings>;
-    return {
-      ...DEFAULT_ADMIN_SETTINGS,
-      ...parsed,
-    };
-  } catch {
-    return { ...DEFAULT_ADMIN_SETTINGS };
+  if (globalStore.__sustainiqSettings) {
+    return globalStore.__sustainiqSettings;
   }
+
+  for (const file of [TMP_SETTINGS_FILE, PUBLIC_SETTINGS_FILE]) {
+    try {
+      const raw = await fs.readFile(file, 'utf8');
+      const parsed = JSON.parse(raw) as Partial<AdminSettings>;
+      const merged = { ...DEFAULT_ADMIN_SETTINGS, ...parsed };
+      globalStore.__sustainiqSettings = merged;
+      return merged;
+    } catch {
+      // Try next location
+    }
+  }
+
+  return { ...DEFAULT_ADMIN_SETTINGS };
 }
 
 export async function writeAdminSettings(
@@ -49,11 +60,24 @@ export async function writeAdminSettings(
     ...current,
     ...next,
   };
-  await ensureUploadDir();
-  await fs.writeFile(SETTINGS_FILE, JSON.stringify(merged, null, 2), 'utf8');
+  globalStore.__sustainiqSettings = merged;
+
+  // Try writing to public/uploads/backgrounds (works locally), fall back to /tmp (works on Vercel)
+  try {
+    await fs.mkdir(PUBLIC_BG_DIR, { recursive: true });
+    await fs.writeFile(PUBLIC_SETTINGS_FILE, JSON.stringify(merged, null, 2), 'utf8');
+  } catch {
+    try {
+      await fs.mkdir(TMP_DATA_DIR, { recursive: true });
+      await fs.writeFile(TMP_SETTINGS_FILE, JSON.stringify(merged, null, 2), 'utf8');
+    } catch {
+      // In-memory store already updated
+    }
+  }
+
   return merged;
 }
 
-export function getUploadDirPath(): string {
-  return DATA_DIR;
+export function getPublicBgDir(): string {
+  return PUBLIC_BG_DIR;
 }

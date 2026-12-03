@@ -2,8 +2,8 @@
   "selectedBackground": "/uploads/backgrounds/1796256070770-575119e6-d7e0-43df-87a4-958af7e093b0.png",
   "autoRotate": true,
   "rotateIntervalSec": 60,
-  "customStartISO": "2026-12-03T03:23:50.257Z",
-  "customEndISO": "2026-12-04T03:23:50.257Z",
-  "ceremonyStage": "RUNNING",
-  "launchClickedAtMs": 1796268222757
+  "customStartISO": null,
+  "customEndISO": null,
+  "ceremonyStage": "READY",
+  "launchClickedAtMs": null
 }

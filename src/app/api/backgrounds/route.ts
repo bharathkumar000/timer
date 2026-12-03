@@ -2,8 +2,7 @@ import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import { NextResponse } from 'next/server';
 import {
-  ensureUploadDir,
-  getUploadDirPath,
+  getPublicBgDir,
   listUploadedImages,
   readAdminSettings,
   writeAdminSettings,
@@ -30,25 +29,35 @@ export async function POST(request: Request) {
       );
     }
 
-    await ensureUploadDir();
-    const baseName = path
-      .basename(file.name, ext)
-      .replace(/[^a-zA-Z0-9_-]/g, '-')
-      .slice(0, 40);
-    const fileName = `${Date.now()}-${baseName || 'bg'}${ext}`;
-    const filePath = path.join(getUploadDirPath(), fileName);
+    const arrayBuffer = await file.arrayBuffer();
+    const buffer = Buffer.from(arrayBuffer);
 
-    const buffer = Buffer.from(await file.arrayBuffer());
-    await fs.writeFile(filePath, buffer);
+    let url: string;
+    try {
+      const dir = getPublicBgDir();
+      await fs.mkdir(dir, { recursive: true });
+      const baseName = path
+        .basename(file.name, ext)
+        .replace(/[^a-zA-Z0-9_-]/g, '-')
+        .slice(0, 40);
+      const fileName = `${Date.now()}-${baseName || 'bg'}${ext}`;
+      await fs.writeFile(path.join(dir, fileName), buffer);
+      url = `/uploads/backgrounds/${fileName}`;
+    } catch {
+      // Read-only filesystem (e.g. Vercel): return inline data URL
+      const mime = file.type || 'image/png';
+      url = `data:${mime};base64,${buffer.toString('base64')}`;
+    }
 
-    const url = `/uploads/backgrounds/${fileName}`;
     const settings = await writeAdminSettings({ selectedBackground: url });
     const uploadedImages = await listUploadedImages();
 
     return NextResponse.json({
       url,
       ...settings,
-      uploadedImages,
+      uploadedImages: uploadedImages.includes(url)
+        ? uploadedImages
+        : [url, ...uploadedImages],
     });
   } catch {
     return NextResponse.json(
@@ -67,7 +76,7 @@ export async function DELETE(request: Request) {
     }
 
     const fileName = path.basename(url);
-    const filePath = path.join(getUploadDirPath(), fileName);
+    const filePath = path.join(getPublicBgDir(), fileName);
     await fs.unlink(filePath).catch(() => {});
 
     const current = await readAdminSettings();
