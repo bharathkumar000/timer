@@ -107,19 +107,21 @@ export const InaugurationScreen: React.FC<InaugurationScreenProps> = ({
         </div>
       )}
 
-      {/* Stage 1: Initial Screen (READY) -> Transparent interactive hotspot aligned over timer-bg.png's baked-in LET'S MINE! button */}
+      {/* Stage 1: Initial Screen (READY) -> Transparent interactive hotspot locked to 16:9 artwork */}
       <div
-        className={`fixed inset-0 pointer-events-none transition-all duration-500 ${
+        className={`fixed inset-0 flex items-center justify-center pointer-events-none transition-all duration-500 ${
           isLaunching ? 'opacity-0 scale-95' : 'opacity-100 scale-100'
         }`}
       >
-        <button
-          type="button"
-          onClick={onLaunchClick}
-          disabled={isLaunching}
-          aria-label="Let's Mine! Start Hackathon"
-          className="pointer-events-auto absolute left-1/2 -translate-x-1/2 bottom-[10.5vh] w-[clamp(220px,33vw,560px)] h-[clamp(56px,15vh,140px)] rounded-2xl bg-transparent hover:bg-lime-300/10 hover:shadow-[0_0_36px_rgba(132,245,56,0.55)] active:scale-95 cursor-pointer transition-all duration-150 focus:outline-none focus-visible:ring-4 focus-visible:ring-[#84f538]"
-        />
+        <div className="relative w-full max-w-[177.78vh] aspect-video">
+          <button
+            type="button"
+            onClick={onLaunchClick}
+            disabled={isLaunching}
+            aria-label="Let's Mine! Start Hackathon"
+            className="pointer-events-auto absolute left-1/2 -translate-x-1/2 bottom-[10.5%] w-[33%] h-[15%] rounded-2xl bg-transparent hover:bg-lime-300/10 hover:shadow-[0_0_36px_rgba(132,245,56,0.55)] active:scale-95 cursor-pointer transition-all duration-150 focus:outline-none focus-visible:ring-4 focus-visible:ring-[#84f538]"
+          />
+        </div>
       </div>
 
       {/* Stage 2: Dramatic Countdown 3 - 2 - 1 */}

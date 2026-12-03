@@ -541,13 +541,33 @@ export function CountdownApp() {
     <div className="relative w-screen h-screen min-h-screen flex flex-col overflow-hidden bg-[#0b1610]">
       {/* High-Quality Voxel Landscape Background */}
       {mounted && resolvedBackgroundUrl ? (
-        <div className="fixed inset-0 z-0 pointer-events-none select-none">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={resolvedBackgroundUrl}
-            alt="Sustain-IQ 2026 voxel landscape"
-            className="w-full h-full object-cover transition-opacity duration-700"
-          />
+        <div className="fixed inset-0 z-0 pointer-events-none select-none overflow-hidden">
+          {ceremony.stage === 'READY' && !isRehearsalActive ? (
+            <>
+              {/* Soft blurred fill so 16:10 screens have no black bars */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={resolvedBackgroundUrl}
+                alt=""
+                aria-hidden="true"
+                className="absolute inset-0 w-full h-full object-cover scale-105 blur-md opacity-70"
+              />
+              {/* Crisp uncropped 16:9 artwork so VVCE & inunity logos are never cut off */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={resolvedBackgroundUrl}
+                alt="Sustain-IQ 2026 inauguration"
+                className="relative w-full h-full object-contain transition-opacity duration-700"
+              />
+            </>
+          ) : (
+            /* eslint-disable-next-line @next/next/no-img-element */
+            <img
+              src={resolvedBackgroundUrl}
+              alt="Sustain-IQ 2026 voxel landscape"
+              className="w-full h-full object-cover transition-opacity duration-700"
+            />
+          )}
           <div
             className="absolute inset-0"
             style={{
