@@ -33,7 +33,10 @@ export default function AdminPage() {
   const [uploading, setUploading] = useState<boolean>(false);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [confirmingCeremonyReset, setConfirmingCeremonyReset] = useState<boolean>(false);
-  const [nowMs, setNowMs] = useState<number>(() => Date.now());
+  const [mounted, setMounted] = useState<boolean>(false);
+  const [nowMs, setNowMs] = useState<number>(() =>
+    Date.parse(HACKATHON_CONFIG.schedule.startTimeISO)
+  );
 
   const fetchAdminState = useCallback(async () => {
     try {
@@ -71,6 +74,8 @@ export default function AdminPage() {
 
   useEffect(() => {
     void fetchAdminState();
+    setMounted(true);
+    setNowMs(Date.now());
     const id = window.setInterval(() => setNowMs(Date.now()), 1000);
     return () => window.clearInterval(id);
   }, [fetchAdminState]);
@@ -268,8 +273,9 @@ export default function AdminPage() {
               </div>
 
               <div className="px-3 py-1 bg-[#1e120a] text-[#5ee64d] text-[9px] sm:text-[10px] border-2 border-black">
-                STATE: {snapshot.state.toUpperCase()} ({snapshot.hours}:{snapshot.minutes}:
-                {snapshot.seconds})
+                {mounted
+                  ? `STATE: ${snapshot.state.toUpperCase()} (${snapshot.hours}:${snapshot.minutes}:${snapshot.seconds})`
+                  : 'STATE: -- (--:--:--)'}
               </div>
             </div>
 
