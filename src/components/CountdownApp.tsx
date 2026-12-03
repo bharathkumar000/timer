@@ -556,7 +556,7 @@ export function CountdownApp() {
           {/* LEFT MAIN SECTION (73%) */}
           <div className="flex flex-col items-center justify-between pt-2 lg:pt-4 pb-1 lg:pb-2 gap-3 min-h-0">
             {/* Official Sustain-IQ 2026 Logo + Subtitle */}
-            <header className="text-center flex flex-col items-center">
+            <header className="text-center flex flex-col items-center my-auto pt-4 sm:pt-6">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/images/sustainiq-logo.png"
