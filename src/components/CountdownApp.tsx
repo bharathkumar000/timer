@@ -93,14 +93,30 @@ export function CountdownApp() {
 
   // Restore persisted ceremony & admin settings from localStorage on mount
   useEffect(() => {
+    let adminExplicitlyReady = false;
     try {
       const rawAdmin = window.localStorage.getItem(ADMIN_LOCAL_STORAGE_KEY);
       if (rawAdmin) {
         const parsed = JSON.parse(rawAdmin) as Partial<AdminSettings>;
         setAdminState((prev) => ({ ...prev, ...parsed }));
+        if (parsed.ceremonyStage === 'READY') {
+          adminExplicitlyReady = true;
+        }
       }
     } catch {
       // Ignore storage errors
+    }
+
+    if (adminExplicitlyReady) {
+      const ready: LocalCeremonyState = {
+        stage: 'READY',
+        launchClickedAtMs: null,
+        startTimestampMs: null,
+        endTimestampMs: null,
+      };
+      writeLocalCeremony(ready);
+      setCeremony(ready);
+      return;
     }
 
     const local = readLocalCeremony();
